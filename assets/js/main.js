@@ -55,20 +55,17 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Cambiar estilo del header al hacer scroll
-    let lastScrollTop = 0;
+    // Mantener estilo consistente del header al hacer scroll
     window.addEventListener('scroll', function() {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         
         if (scrollTop > 100) {
-            header.style.background = 'rgba(26, 26, 26, 0.98)';
-            header.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+            header.style.background = 'rgba(255, 255, 255, 0.98)';
+            header.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.15)';
         } else {
-            header.style.background = 'rgba(26, 26, 26, 0.95)';
-            header.style.boxShadow = 'none';
+            header.style.background = 'rgba(255, 255, 255, 0.95)';
+            header.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.1)';
         }
-        
-        lastScrollTop = scrollTop;
     });
     
     // Animación de elementos al entrar en viewport
@@ -269,4 +266,90 @@ document.addEventListener('DOMContentLoaded', function() {
     optimizePerformance();
     
     console.log('KAYFORMANCE - Sitio web cargado correctamente ✅');
-});
+});    /
+/ Slider de Clientes
+    function initClientsSlider() {
+        const track = document.getElementById('clients-track');
+        const prevBtn = document.getElementById('clients-prev');
+        const nextBtn = document.getElementById('clients-next');
+        const dots = document.querySelectorAll('#clients-dots .dot');
+        
+        if (!track || !prevBtn || !nextBtn) return;
+        
+        let currentSlide = 0;
+        const totalSlides = 3; // 3 slides con 2 clientes cada uno
+        
+        function updateSlider() {
+            const translateX = -currentSlide * 33.333;
+            track.style.transform = `translateX(${translateX}%)`;
+            
+            // Actualizar dots
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlider();
+        }
+        
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlider();
+        }
+        
+        // Event listeners
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+        
+        // Dots navigation
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentSlide = index;
+                updateSlider();
+            });
+        });
+        
+        // Auto-play (opcional)
+        let autoPlayInterval = setInterval(nextSlide, 5000);
+        
+        // Pausar auto-play al hover
+        const slider = document.querySelector('.clients-slider');
+        if (slider) {
+            slider.addEventListener('mouseenter', () => {
+                clearInterval(autoPlayInterval);
+            });
+            
+            slider.addEventListener('mouseleave', () => {
+                autoPlayInterval = setInterval(nextSlide, 5000);
+            });
+        }
+        
+        // Soporte para touch/swipe en móviles
+        let startX = 0;
+        let endX = 0;
+        
+        track.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+        });
+        
+        track.addEventListener('touchend', (e) => {
+            endX = e.changedTouches[0].clientX;
+            const diff = startX - endX;
+            
+            if (Math.abs(diff) > 50) { // Mínimo 50px de swipe
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        });
+        
+        // Inicializar
+        updateSlider();
+    }
+    
+    // Inicializar slider de clientes
+    initClientsSlider();
